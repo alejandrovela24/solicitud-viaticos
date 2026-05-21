@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Envio de Viaticos - TelcoNet</title>
+<style>
+:root {
+  --primary: #1a3a6b;
+  --primary-l: #2557a7;
+  --accent: #e8531a;
+  --accent-d: #c9471a;
+  --bg: #f0f4f8;
+  --white: #fff;
+  --border: #d0d7e3;
+  --text: #1a2535;
+  --muted: #6b7a99;
+  --success: #16a34a;
+  --error: #dc2626;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 13px; }
+
+/* ---- HEADER ---- */
+.app-header {
+  background: var(--primary);
+  color: white;
+  padding: 13px 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+.app-header .logo { font-size: 19px; font-weight: 700; letter-spacing: .5px; }
+.app-header .sub  { font-size: 11px; opacity: .7; margin-top: 2px; }
+
+/* ---- TABS ---- */
+.tabs {
+  display: flex;
+  background: var(--primary);
+  border-bottom: 3px solid var(--accent);
+  padding: 0 24px;
+}
+.tab-btn {
+  padding: 9px 22px;
+  background: none;
+  border: none;
+  color: rgba(255,255,255,.6);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -3px;
+  transition: color .15s;
+}
+.tab-btn:hover { color: white; }
+.tab-btn.active { color: white; border-bottom-color: var(--accent); }
+
+/* ---- LAYOUT ---- */
+.container { max-width: 1100px; margin: 22px auto; padding: 0 16px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ---- CARD ---- */
+.card { background: white; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 16px; overflow: hidden; }
+.card-header {
+  background: var(--primary);
+  color: white;
+  padding: 9px 16px;
+  font-weight: 600;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-header.accent { background: var(--accent); }
+.card-body { padding: 16px; }
+
+/* ---- FORM ---- */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group.full { grid-column: 1 / -1; }
+label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+
+input[type=text], input[type=email], input[type=number],
+input[type=password], input[type=date], input[type=time],
+select, textarea {
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 13px;
+  color: var(--text);
+  background: white;
+  outline: none;
+  transition: border-color .15s;
+  width: 100%;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--primary-l);
+  box-shadow: 0 0 0 2px rgba(37,87,167,.15);
+}
+textarea { resize: vertical; min-height: 56px; }
+input:disabled { background: #eef0f5; color: var(--muted); }
+
+/* ---- TRAVELERS ---- */
+.traveler-list { display: flex; flex-direction: column; gap: 8px; }
+.traveler-item {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg); padding: 8px 10px;
+  border-radius: 6px; border: 1px solid var(--border);
+}
+.traveler-num {
+  background: var(--primary); color: white;
+  border-radius: 50%; width: 22px; height: 22px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; flex-shrink: 0;
+}
+
+/* ---- TABLE ---- */
+.table-scroll { overflow-x: auto; }
+.expense-table { border-collapse: collapse; width: 100%; font-size: 12px; min-width: 380px; }
+.expense-table th {
+  background: var(--primary); color: white;
+  padding: 7px 10px; border: 1px solid #7a9ac0;
+  text-align: center; white-space: nowrap; font-size: 11px;
+}
+.expense-table th.sub { background: #d0daea; color: var(--text); font-size: 10px; }
+.expense-table td { border: 1px solid var(--border); padding: 4px 6px; text-align: center; }
+.expense-table td.name-cell { text-align: left; font-weight: 600; }
+.expense-table .total-row td { background: #f0f4f8; font-weight: 700; }
+.expense-table .valor-cell { font-weight: 700; color: var(--primary); min-width: 60px; }
+
+.expense-table input.qty-in, .expense-table input.pax-in {
+  width: 52px; padding: 3px 5px; text-align: center; border-color: #c0cce0;
+}
+.expense-table input.name-in { width: 130px; text-align: left; font-weight: 600; border-color: #c0cce0; }
+.expense-table input.uv-in { width: 62px; text-align: center; border-color: #c0cce0; }
+
+/* ---- BUTTONS ---- */
+.btn {
+  padding: 7px 15px; border: none; border-radius: 5px; cursor: pointer;
+  font-size: 12px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 5px;
+  transition: all .15s;
+}
+.btn-primary  { background: var(--primary);  color: white; }
+.btn-primary:hover  { background: var(--primary-l); }
+.btn-accent   { background: var(--accent);   color: white; }
+.btn-accent:hover   { background: var(--accent-d); }
+.btn-outline  { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+.btn-outline:hover  { background: var(--primary); color: white; }
+.btn-secondary{ background: #e2e8f0; color: var(--text); }
+.btn-secondary:hover{ background: #cbd5e1; }
+.btn-success  { background: var(--success);  color: white; }
+.btn-success:hover  { background: #15803d; }
+.btn-danger   { background: var(--error);    color: white; }
+.btn-danger:hover   { background: #b91c1c; }
+.btn-ghost    { background: rgba(255,255,255,.18); color: white; }
+.btn-ghost:hover    { background: rgba(255,255,255,.3); }
+.btn-sm       { padding: 4px 10px; font-size: 11px; }
+.btn-icon     { padding: 3px 7px; font-size: 12px; }
+.btn-row      { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ---- TOAST ---- */
+#toast {
+  position: fixed; bottom: 22px; right: 22px;
+  padding: 12px 20px; border-radius: 8px;
+  font-size: 13px; font-weight: 600; color: white;
+  z-index: 9999;
+  transform: translateY(80px); opacity: 0;
+  transition: all .28s ease;
+  max-width: 380px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.22);
+  pointer-events: none;
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+#toast.success { background: var(--success); }
+#toast.error   { background: var(--error); }
+#toast.info    { background: var(--primary); }
+
+/* ---- LIST ITEMS (config) ---- */
+.list-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 0; border-bottom: 1px solid var(--border);
+}
+.list-item:last-child { border-bottom: none; }
+.list-item span { flex: 1; font-size: 13px; }
+
+/* ---- SPINNER ---- */
+.spinner {
+  display: inline-block; width: 13px; height: 13px;
+  border: 2px solid rgba(255,255,255,.35);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin .65s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- GRAND TOTAL ---- */
+.grand-total {
+  background: var(--primary); color: white;
+  padding: 8px 16px; border-radius: 6px;
+  font-size: 15px; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+
+.hint { font-size: 11px; color: var(--muted); }
+
+.preview-frame { width: 100%; height: 520px; border: none; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div>
+    <div class="logo">&#9993;&nbsp; Envio de Viaticos</div>
+    <div class="sub">TelcoNet &mdash; Sistema de Solicitud de Viaticos</div>
+  </div>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:14px;">
+    <span id="user-display" style="font-size:12px;opacity:.75;">&#128100; </span>
+    <button class="btn btn-ghost btn-sm" onclick="logout()" title="Cerrar sesion">&#x2192; Salir</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('solicitud',this)">&#128196; Nueva Solicitud</button>
+  <button class="tab-btn" onclick="showTab('historial',this);loadHistory()">&#128338; Historial</button>
+  <button class="tab-btn" onclick="showTab('config',this)">&#9881;&#65039; Configuracion</button>
+</div>
+
+<div class="container">
+
+<!-- ========== TAB SOLICITUD ========== -->
+<div class="tab-panel active" id="tab-solicitud">
+
+  <!-- Destinatario -->
+  <div class="card">
+    <div class="card-header">Destinatario</div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Jefatura rapida</label>
+          <select id="to_sel" onchange="onJefSelect(this)">
+            <option value="">-- Seleccionar --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tratamiento</label>
+          <select id="to_title">
+            <option value="ING.">ING.</option>
+            <option value="LIC.">LIC.</option>
+            <option value="DR.">DR.</option>
+            <option value="SR.">SR.</option>
+            <option value="SRA.">SRA.</option>
+            <option value="">Sin tratamiento</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nombre del destinatario</label>
+          <input type="text" id="to_name" placeholder="Ej: Christian Aldaz">
+        </div>
+        <div class="form-group">
+          <label>Correo del destinatario</label>
+          <input type="email" id="to_email" placeholder="jefe@telconet.ec">
+        </div>
+        <div class="form-group full">
+          <label>Asunto</label>
+          <input type="text" id="subject" placeholder="Se genera automaticamente al completar destino y fecha">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Datos del viaje -->
+  <div class="card">
+    <div class="card-header">Datos del Viaje</div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Destino (TS/ciudad)</label>
+          <input type="text" id="destination" placeholder="Ej: TS (RIOBAMBA)" oninput="autoSubject()">
+        </div>
+        <div class="form-group full">
+          <label>Tema / Capacitacion</label>
+          <textarea id="topic" rows="2" placeholder="Ej: PARAMETROS BASICOS DE RADIO ENLACE (TEORICO-PRACTICO)"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Fecha de salida</label>
+          <input type="date" id="departure_date" oninput="autoSubject();calcMeals()">
+        </div>
+        <div class="form-group">
+          <label>Hora de salida</label>
+          <input type="time" id="departure_time" value="08:00" oninput="calcMeals()">
+        </div>
+        <div class="form-group">
+          <label>Fecha de llegada</label>
+          <input type="date" id="arrival_date" oninput="calcMeals()">
+        </div>
+        <div class="form-group">
+          <label>Hora de llegada</label>
+          <input type="time" id="arrival_time" value="20:00" oninput="calcMeals()">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Viajeros -->
+  <div class="card">
+    <div class="card-header">
+      Viajeros
+      <button class="btn btn-sm btn-ghost" onclick="addTraveler()">+ Agregar viajero</button>
+    </div>
+    <div class="card-body">
+      <div id="traveler-list" class="traveler-list"></div>
+      <p class="hint" style="margin-top:8px;">Ingrese el nombre completo tal como aparecera en el correo y en la tabla de gastos.</p>
+    </div>
+  </div>
+
+  <!-- Tabla de gastos -->
+  <div class="card">
+    <div class="card-header accent">
+      Tabla de Gastos
+      <button class="btn btn-sm btn-ghost" onclick="addExpenseRow()">+ Agregar item</button>
+    </div>
+    <div class="card-body" style="padding:12px 8px;">
+      <div class="table-scroll">
+        <table class="expense-table">
+          <thead id="expense-thead"></thead>
+          <tbody id="expense-tbody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span class="hint">Total general:</span>
+        <span id="grand-total" class="grand-total">$ 0.00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Acciones -->
+  <div class="card">
+    <div class="card-body">
+      <div class="btn-row">
+        <button class="btn btn-success" id="send-btn" onclick="sendEmail()">&#9993; Enviar Correo</button>
+        <button class="btn btn-outline" onclick="previewEmail()">&#128065; Vista Previa</button>
+        <button class="btn btn-secondary" onclick="resetForm()">&#8634; Limpiar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vista previa -->
+  <div class="card" id="preview-card" style="display:none;">
+    <div class="card-header">
+      Vista Previa del Correo
+      <button class="btn btn-sm btn-ghost" onclick="document.getElementById('preview-card').style.display='none'">&#x2715; Cerrar</button>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <iframe id="preview-iframe" class="preview-frame"></iframe>
+    </div>
+  </div>
+
+</div><!-- /tab-solicitud -->
+
+<!-- ========== TAB CONFIG ========== -->
+<div class="tab-panel" id="tab-config">
+
+  <!-- SMTP -->
+  <div class="card">
+    <div class="card-header">Configuracion SMTP</div>
+    <div class="card-body">
+      <div style="background:#f0f4f8;border:1px solid #d0d7e3;border-radius:6px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#1a3a6b;">
+        &#128274; Las credenciales de acceso (correo y contrase&ntilde;a) no se guardan en ningun archivo.
+        Se verifican al iniciar sesi&oacute;n y permanecen solo en memoria hasta que cierres sesi&oacute;n o reinicies la app.
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Servidor SMTP</label>
+          <input type="text" id="cfg-server" placeholder="mail.telconet.ec">
+        </div>
+        <div class="form-group">
+          <label>Puerto</label>
+          <input type="number" id="cfg-port" value="587" min="1" max="65535">
+        </div>
+        <div class="form-group">
+          <label>Seguridad</label>
+          <select id="cfg-security">
+            <option value="ssl">SSL/TLS (puerto 465)</option>
+            <option value="starttls">STARTTLS (puerto 587)</option>
+            <option value="none">Sin cifrado (puerto 25)</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn btn-secondary" id="test-btn" onclick="testSmtp()">&#128268; Probar conexion SMTP</button>
+        <span class="hint" id="smtp-session-user"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Remitente -->
+  <div class="card">
+    <div class="card-header">Remitente (nombre para mostrar)</div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nombre para mostrar en correos</label>
+          <input type="text" id="cfg-s-name" placeholder="Ej: Rodrigo Vela - TelcoU">
+        </div>
+        <div class="form-group">
+          <label>Correo (sesion activa, no editable)</label>
+          <input type="text" id="cfg-s-email-display" disabled placeholder="Se toma de la sesion activa">
+        </div>
+      </div>
+      <p class="hint" style="margin-top:6px;">El correo de envio siempre es el de la sesion iniciada.</p>
+    </div>
+  </div>
+
+  <!-- Jefaturas -->
+  <div class="card">
+    <div class="card-header">
+      Lista de Jefaturas
+      <button class="btn btn-sm btn-ghost" onclick="showJefForm()">+ Agregar</button>
+    </div>
+    <div class="card-body">
+      <div id="jef-list"></div>
+      <div id="jef-form" style="display:none;margin-top:12px;background:var(--bg);padding:12px;border-radius:6px;border:1px solid var(--border);">
+        <div class="form-grid" style="grid-template-columns: 100px 1fr 1fr;">
+          <div class="form-group">
+            <label>Tratamiento</label>
+            <select id="new-jef-title">
+              <option value="ING.">ING.</option>
+              <option value="LIC.">LIC.</option>
+              <option value="DR.">DR.</option>
+              <option value="SR.">SR.</option>
+              <option value="">--</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Nombre</label>
+            <input type="text" id="new-jef-name" placeholder="Nombre completo">
+          </div>
+          <div class="form-group">
+            <label>Correo</label>
+            <input type="email" id="new-jef-email" placeholder="jefe@telconet.ec">
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="btn btn-primary btn-sm" onclick="saveJef()">Guardar</button>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('jef-form').style.display='none'">Cancelar</button>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:8px;">Aparecen como seleccion rapida al crear una solicitud.</p>
+    </div>
+  </div>
+
+  <!-- CC Fijos -->
+  <div class="card">
+    <div class="card-header">
+      Destinatarios CC Fijos
+      <button class="btn btn-sm btn-ghost" onclick="showCcForm()">+ Agregar</button>
+    </div>
+    <div class="card-body">
+      <div id="cc-list"></div>
+      <div id="cc-form" style="display:none;margin-top:12px;background:var(--bg);padding:10px;border-radius:6px;border:1px solid var(--border);">
+        <div style="display:flex;gap:8px;align-items:flex-end;">
+          <div class="form-group" style="flex:1;">
+            <label>Correo CC</label>
+            <input type="email" id="new-cc" placeholder="correo@telconet.ec">
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="saveCc()">Agregar</button>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('cc-form').style.display='none'">&#x2715;</button>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:8px;">Reciben copia en cada solicitud enviada.</p>
+    </div>
+  </div>
+
+  <!-- Items base -->
+  <div class="card">
+    <div class="card-header">
+      Items de Gastos Predeterminados
+      <button class="btn btn-sm btn-ghost" onclick="showItemForm()">+ Agregar</button>
+    </div>
+    <div class="card-body">
+      <p class="hint" style="margin-bottom:10px;">Se cargan automaticamente en cada nueva solicitud.</p>
+      <div id="items-list"></div>
+      <div id="item-form" style="display:none;margin-top:12px;background:var(--bg);padding:10px;border-radius:6px;border:1px solid var(--border);">
+        <div class="form-grid" style="grid-template-columns: 1fr 100px auto;">
+          <div class="form-group">
+            <label>Nombre del item</label>
+            <input type="text" id="new-item-name" placeholder="Ej: TRANSPORTE">
+          </div>
+          <div class="form-group">
+            <label>Valor unitario $</label>
+            <input type="number" id="new-item-uv" value="0" min="0" step="0.01">
+          </div>
+          <div class="form-group">
+            <label>Usa PAX</label>
+            <select id="new-item-pax">
+              <option value="1">Si (con personas)</option>
+              <option value="0">No (sin PAX)</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="btn btn-primary btn-sm" onclick="saveItem()">Guardar</button>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('item-form').style.display='none'">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guardar -->
+  <div class="card">
+    <div class="card-body">
+      <button class="btn btn-primary" onclick="saveConfig()">&#128190; Guardar toda la configuracion</button>
+    </div>
+  </div>
+
+</div><!-- /tab-config -->
+
+<!-- ========== TAB HISTORIAL ========== -->
+<div class="tab-panel" id="tab-historial">
+
+  <div class="card">
+    <div class="card-header">
+      Historial de Envios
+      <div class="btn-row">
+        <button class="btn btn-sm btn-ghost" onclick="loadHistory()">&#8635; Actualizar</button>
+        <button class="btn btn-sm btn-ghost" onclick="openSentFolder()">&#128193; Abrir carpeta</button>
+      </div>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <div id="history-empty" style="padding:24px;text-align:center;color:var(--muted);display:none;">
+        <div style="font-size:32px;margin-bottom:8px;">&#128231;</div>
+        <div>Aun no hay correos enviados.</div>
+      </div>
+      <div id="history-loading" style="padding:24px;text-align:center;color:var(--muted);">
+        <span class="spinner" style="border-color:rgba(26,58,107,.25);border-top-color:var(--primary);"></span>
+        Cargando...
+      </div>
+      <div class="table-scroll" id="history-table-wrap" style="display:none;">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <thead>
+            <tr style="background:var(--primary);color:white;">
+              <th style="padding:9px 12px;text-align:left;white-space:nowrap;">Fecha y hora</th>
+              <th style="padding:9px 12px;text-align:left;white-space:nowrap;">Enviado por</th>
+              <th style="padding:9px 12px;text-align:left;white-space:nowrap;">Para</th>
+              <th style="padding:9px 12px;text-align:left;">Destino</th>
+              <th style="padding:9px 12px;text-align:left;">Viajeros</th>
+              <th style="padding:9px 12px;text-align:right;white-space:nowrap;">Total $</th>
+              <th style="padding:9px 12px;text-align:center;white-space:nowrap;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vista previa del historial -->
+  <div class="card" id="hist-preview-card" style="display:none;">
+    <div class="card-header">
+      <span id="hist-preview-title">Vista Previa</span>
+      <button class="btn btn-sm btn-ghost" onclick="closeHistPreview()">&#x2715; Cerrar</button>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <iframe id="hist-preview-iframe" class="preview-frame"></iframe>
+    </div>
+  </div>
+
+</div><!-- /tab-historial -->
+
+</div><!-- /container -->
+
+<div id="toast"></div>
+
+<script>
+// ==================== STATE ====================
+let config = {};
+let travelers = [];
+let expenses  = [];
+let tId = 0, eId = 0;
+
+// ==================== BOOT ====================
+async function init() {
+  // sessionStorage se borra al cerrar el browser.
+  // Si no existe la marca, el browser fue reabierto → forzar logout.
+  if (!sessionStorage.getItem('viaticos_active')) {
+    await fetch('/logout', { method: 'POST' }).catch(() => {});
+    window.location.href = '/';
+    return;
+  }
+  await loadConfig();
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('departure_date').value = today;
+  document.getElementById('return_date').value    = today;
+  addTraveler();
+  loadDefaultExpenses();
+}
+
+async function loadConfig() {
+  const r = await fetch('/api/config');
+  config = await r.json();
+  populateCfgForm();
+  populateJefSelect();
+  renderJefList();
+  renderCcList();
+  renderItemsList();
+}
+
+// ==================== TABS ====================
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ==================== TRAVELERS ====================
+function addTraveler() {
+  const id = ++tId;
+  travelers.push({ id, name: '' });
+  initTravelerData(id);
+  renderTravelers();
+  renderTable();
+}
+
+function removeTraveler(id) {
+  if (travelers.length <= 1) { showToast('Debe haber al menos un viajero', 'error'); return; }
+  travelers = travelers.filter(t => t.id !== id);
+  renderTravelers();
+  renderTable();
+}
+
+function updateTName(id, val) {
+  const t = travelers.find(t => t.id === id);
+  if (t) { t.name = val; refreshTHeaders(); }
+}
+
+function initTravelerData(tid) {
+  expenses.forEach(e => {
+    if (!e.data[tid]) e.data[tid] = { qty: 0, pax: 1, value: 0 };
+  });
+}
+
+function renderTravelers() {
+  const el = document.getElementById('traveler-list');
+  if (!travelers.length) { el.innerHTML = '<p class="hint">Sin viajeros.</p>'; return; }
+  el.innerHTML = travelers.map((t, i) => `
+    <div class="traveler-item">
+      <div class="traveler-num">${i+1}</div>
+      <input type="text" placeholder="Nombre completo del viajero"
+             value="${esc(t.name)}"
+             oninput="updateTName(${t.id}, this.value)" style="flex:1;">
+      <button class="btn btn-danger btn-icon btn-sm" onclick="removeTraveler(${t.id})">&#x2715;</button>
+    </div>`).join('');
+}
+
+// ==================== EXPENSES ====================
+function loadDefaultExpenses() {
+  expenses = []; eId = 0;
+  (config.expense_items || []).forEach(item => {
+    const id = ++eId;
+    const e = {
+      id,
+      name:      item.name,
+      uv:        parseFloat(item.unit_value) || 0,
+      has_pax:   item.has_pax !== false,
+      auto_calc: item.auto_calc === true,
+      data:      {}
+    };
+    travelers.forEach(t => { e.data[t.id] = { qty: 0, pax: 1, value: 0 }; });
+    expenses.push(e);
+  });
+  renderTable();
+}
+
+function addExpenseRow() {
+  const id = ++eId;
+  const e = { id, name: 'NUEVO ITEM', uv: 0, has_pax: true, auto_calc: false, data: {} };
+  travelers.forEach(t => { e.data[t.id] = { qty: 0, pax: 1, value: 0 }; });
+  expenses.push(e);
+  renderTable();
+}
+
+function removeExpenseRow(id) {
+  expenses = expenses.filter(e => e.id !== id);
+  renderTable();
+}
+
+function recalc(eid, tid) {
+  const e = expenses.find(x => x.id === eid);
+  if (!e || !e.data[tid]) return;
+  const d   = e.data[tid];
+  const qty = parseFloat(d.qty) || 0;
+  const uv  = parseFloat(e.uv)  || 0;
+  d.value   = e.has_pax ? parseFloat((uv * qty * (parseFloat(d.pax)||0)).toFixed(2))
+                        : parseFloat((uv * qty).toFixed(2));
+  const cell = document.getElementById(`v-${eid}-${tid}`);
+  if (cell) cell.textContent = d.value.toFixed(2);
+  updateTotals();
+}
+
+function updateTotals() {
+  travelers.forEach(t => {
+    const sum = expenses.reduce((s, e) => s + (parseFloat(e.data[t.id]?.value)||0), 0);
+    const el = document.getElementById(`tot-${t.id}`);
+    if (el) el.textContent = sum.toFixed(2);
+  });
+  const grand = expenses.reduce((s, e) =>
+    s + travelers.reduce((ss, t) => ss + (parseFloat(e.data[t.id]?.value)||0), 0), 0);
+  document.getElementById('grand-total').textContent = '$ ' + grand.toFixed(2);
+}
+
+function refreshTHeaders() {
+  travelers.forEach(t => {
+    const el = document.getElementById(`th-t-${t.id}`);
+    if (el) el.textContent = (t.name || '(sin nombre)').toUpperCase();
+  });
+}
+
+function renderTable() {
+  if (!travelers.length) {
+    document.getElementById('expense-thead').innerHTML = '<tr><th>Agregue al menos un viajero</th></tr>';
+    document.getElementById('expense-tbody').innerHTML = '';
+    return;
+  }
+
+  // Header row 1
+  let h1 = '<tr>';
+  h1 += '<th rowspan="2" style="min-width:130px;">DETALLE</th>';
+  h1 += '<th rowspan="2">VALOR<br>UNIT.</th>';
+  travelers.forEach(t => {
+    const n = (t.name || '(sin nombre)').toUpperCase();
+    h1 += `<th colspan="3" id="th-t-${t.id}">${esc(n)}</th>`;
+  });
+  h1 += '<th rowspan="2" style="width:28px;"></th></tr>';
+
+  // Header row 2
+  let h2 = '<tr>';
+  travelers.forEach(() => {
+    h2 += '<th class="sub">CANT.</th><th class="sub">PAX</th><th class="sub">VALOR</th>';
+  });
+  h2 += '</tr>';
+  document.getElementById('expense-thead').innerHTML = h1 + h2;
+
+  // Body
+  let body = '';
+  expenses.forEach(e => {
+    const acBg = e.auto_calc ? 'background:#f0f6ff;' : '';
+    body += `<tr style="${acBg}">`;
+    body += `<td class="name-cell">
+               <input type="text" class="name-in" value="${esc(e.name)}"
+               onchange="updateEName(${e.id},this.value)">
+               ${e.auto_calc ? '<span style="font-size:10px;color:#2557a7;margin-left:4px;" title="Calculado automaticamente segun fechas de viaje">&#9654; auto</span>' : ''}
+             </td>`;
+    body += `<td><input type="number" class="uv-in" value="${e.uv}" min="0" step="0.01"
+             onchange="updateUV(${e.id},parseFloat(this.value)||0)"></td>`;
+    travelers.forEach(t => {
+      const d = e.data[t.id] || { qty: 0, pax: 1, value: 0 };
+      const pv = e.has_pax ? (d.pax ?? 1) : 'N/A';
+      const pd = e.has_pax ? '' : 'disabled';
+      const pt = e.has_pax ? 'number' : 'text';
+      const qStyle = e.auto_calc ? 'background:#dbeafe;font-weight:700;' : '';
+      const qTitle = e.auto_calc ? 'title="Calculado automaticamente"' : '';
+      body += `<td><input type="number" class="qty-in" id="qty-${e.id}-${t.id}"
+               value="${d.qty||0}" min="0" style="${qStyle}" ${qTitle}
+               onchange="updateD(${e.id},${t.id},'qty',parseFloat(this.value)||0)"></td>`;
+      body += `<td><input type="${pt}" class="pax-in" value="${pv}" min="0" ${pd}
+               onchange="updateD(${e.id},${t.id},'pax',${e.has_pax?'parseFloat(this.value)||0':'"N/A"'})"></td>`;
+      body += `<td class="valor-cell" id="v-${e.id}-${t.id}">${(parseFloat(d.value)||0).toFixed(2)}</td>`;
+    });
+    body += `<td><button class="btn btn-danger btn-icon btn-sm" onclick="removeExpenseRow(${e.id})">&#x2715;</button></td>`;
+    body += '</tr>';
+  });
+
+  // Totals row
+  body += '<tr class="total-row">';
+  body += `<td colspan="2" style="text-align:right;padding:6px 10px;">TOTAL</td>`;
+  travelers.forEach(t => {
+    const sum = expenses.reduce((s, e) => s + (parseFloat(e.data[t.id]?.value)||0), 0);
+    body += `<td colspan="3" class="valor-cell" id="tot-${t.id}" style="font-size:13px;">${sum.toFixed(2)}</td>`;
+  });
+  body += '<td></td></tr>';
+  document.getElementById('expense-tbody').innerHTML = body;
+  updateTotals();
+}
+
+function updateEName(id, v) { const e = expenses.find(x => x.id===id); if(e) e.name=v; }
+function updateUV(id, v)    {
+  const e = expenses.find(x => x.id===id);
+  if (!e) return;
+  e.uv = v;
+  travelers.forEach(t => recalc(id, t.id));
+}
+function updateD(eid, tid, field, val) {
+  const e = expenses.find(x => x.id===eid);
+  if (!e || !e.data[tid]) return;
+  e.data[tid][field] = val;
+  recalc(eid, tid);
+}
+
+// ==================== AUTO SUBJECT ====================
+function autoSubject() {
+  const dest = document.getElementById('destination').value.trim();
+  const date = document.getElementById('departure_date').value;
+  if (!dest && !date) return;
+  const parts = ['SOLICITUD DE VIATICOS'];
+  if (dest) parts.push(dest.toUpperCase());
+  if (date) {
+    const d = new Date(date + 'T12:00:00');
+    const months = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+    parts.push(`${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`);
+  }
+  document.getElementById('subject').value = parts.join(' - ');
+}
+
+// ==================== PREVIEW ====================
+function previewEmail() {
+  const data = collect();
+  if (!data) return;
+  const html = buildPreviewHtml(data);
+  const iframe = document.getElementById('preview-iframe');
+  const card   = document.getElementById('preview-card');
+  iframe.srcdoc = html;
+  card.style.display = 'block';
+  card.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ==================== SEND ====================
+async function sendEmail() {
+  const data = collect();
+  if (!data) return;
+  const btn = document.getElementById('send-btn');
+  btn.innerHTML = '<span class="spinner"></span> Enviando...';
+  btn.disabled = true;
+  try {
+    const r = await fetch('/api/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    const res = await r.json();
+    showToast((res.ok ? '&#x2713; ' : '&#x2717; ') + res.msg, res.ok ? 'success' : 'error');
+    if (res.ok) {
+      historyLoaded = false;  // forzar recarga la proxima vez que abra historial
+    }
+  } catch(err) {
+    showToast('Error de conexion: ' + err.message, 'error');
+  } finally {
+    btn.innerHTML = '&#9993; Enviar Correo';
+    btn.disabled = false;
+  }
+}
+
+function collect() {
+  const toName   = document.getElementById('to_name').value.trim();
+  const toEmail  = document.getElementById('to_email').value.trim();
+  const toTitle  = document.getElementById('to_title').value;
+  const subject  = document.getElementById('subject').value.trim();
+  const dest     = document.getElementById('destination').value.trim();
+  const topic    = document.getElementById('topic').value.trim();
+  const depDate  = document.getElementById('departure_date').value;
+  const depTime  = document.getElementById('departure_time').value;
+  const arrDate  = document.getElementById('arrival_date').value;
+  const arrTime  = document.getElementById('arrival_time').value;
+
+  if (!toName)  { showToast('Ingrese el nombre del destinatario', 'error'); return null; }
+  if (!toEmail) { showToast('Ingrese el correo del destinatario', 'error'); return null; }
+  if (!subject) { showToast('Ingrese el asunto', 'error'); return null; }
+  if (!dest)    { showToast('Ingrese el destino', 'error'); return null; }
+  if (!topic)   { showToast('Ingrese el tema', 'error'); return null; }
+  if (!depDate) { showToast('Ingrese la fecha de salida', 'error'); return null; }
+  if (!arrDate) { showToast('Ingrese la fecha de llegada', 'error'); return null; }
+
+  const validT = travelers.filter(t => t.name.trim());
+  if (!validT.length) { showToast('Agregue al menos un viajero con nombre', 'error'); return null; }
+
+  return {
+    to_name: toName, to_email: toEmail, to_title: toTitle, subject,
+    destination: dest, topic,
+    departure_date: fmtDate(depDate), departure_time: depTime,
+    arrival_date:   fmtDate(arrDate), arrival_time:   arrTime,
+    travelers: validT.map(t => ({ name: t.name })),
+    expenses: expenses.map(e => ({
+      name: e.name, unit_value: e.uv, has_pax: e.has_pax,
+      traveler_data: validT.map(t => ({
+        qty:   e.data[t.id]?.qty   ?? 0,
+        pax:   e.has_pax ? (e.data[t.id]?.pax ?? 1) : 'N/A',
+        value: e.data[t.id]?.value ?? 0
+      }))
+    }))
+  };
+}
+
+function fmtDate(s) {
+  if (!s) return '';
+  const d = new Date(s + 'T12:00:00');
+  const days   = ['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
+  const months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  return `${days[d.getDay()]} ${d.getDate()} de ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+// ==================== PREVIEW HTML BUILDER ====================
+function buildPreviewHtml(data) {
+  const { travelers: tvs, expenses: exps, to_name, to_title,
+          destination, topic, departure_date, departure_time, arrival_date, arrival_time } = data;
+
+  const gName = to_title ? `${to_title} ${to_name}` : to_name;
+  const names = tvs.map(t => t.name);
+  const namesStr = names.length === 1 ? names[0]
+    : names.length === 2 ? `${names[0]} y ${names[1]}`
+    : names.slice(0,-1).join(', ') + ' y ' + names[names.length-1];
+
+  const pl = tvs.length > 1;
+  const h  = new Date().getHours();
+  const gr = h < 12 ? 'dias' : h < 19 ? 'tardes' : 'noches';
+
+  let thT = tvs.map(t =>
+    `<th colspan="3" style="background:#1a3a6b;color:white;padding:8px 12px;border:1px solid #7a9ac0;text-align:center;font-size:12px;">${t.name.toUpperCase()}</th>`
+  ).join('');
+
+  let thS = tvs.map(() =>
+    ['CANTIDAD','Pax','VALOR'].map(c =>
+      `<th style="background:#d0daea;color:#333;padding:5px 8px;border:1px solid #bbb;font-size:11px;text-align:center;">${c}</th>`
+    ).join('')
+  ).join('');
+
+  let rows = '', totals = new Array(tvs.length).fill(0);
+  exps.forEach(e => {
+    rows += '<tr>';
+    rows += `<td style="border:1px solid #ccc;padding:6px 10px;font-weight:700;">${e.name}</td>`;
+    rows += `<td style="border:1px solid #ccc;padding:6px 10px;text-align:center;">${e.unit_value}</td>`;
+    (e.traveler_data||[]).forEach((td, i) => {
+      totals[i] = (totals[i]||0) + (parseFloat(td.value)||0);
+      rows += `<td style="border:1px solid #ccc;padding:6px 10px;text-align:center;">${td.qty}</td>`;
+      rows += `<td style="border:1px solid #ccc;padding:6px 10px;text-align:center;">${td.pax}</td>`;
+      rows += `<td style="border:1px solid #ccc;padding:6px 10px;text-align:center;font-weight:700;color:#1a3a6b;">${parseFloat(td.value||0).toFixed(2)}</td>`;
+    });
+    rows += '</tr>';
+  });
+
+  const totCells = totals.map(t =>
+    `<td colspan="3" style="border:1px solid #ccc;padding:8px 10px;text-align:center;font-weight:700;font-size:14px;background:#e8f0fb;">${t.toFixed(2)}</td>`
+  ).join('');
+
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
+<body style="font-family:Arial,sans-serif;font-size:13px;color:#222;max-width:900px;margin:0 auto;padding:24px;">
+  <p>Estimado/a ${gName},</p>
+  <p>Buenas ${gr}, por favor su gentil ayuda autorizando los viaticos para
+  <strong>${namesStr}</strong>, instructor${pl?'es':''} de TelcoU que
+  viajar${pl?'an':'a'} a las <strong>${destination}</strong> a rendir la capacitacion de
+  "<em>${topic}</em>", sin mas que anadir doy gracias por su gentil atencion.</p>
+  <p>Su ayuda acreditando los viaticos solicitados a la cuenta de <strong>${namesStr}</strong></p>
+  <hr style="border:none;border-top:1px solid #ddd;margin:18px 0;">
+  <p style="line-height:1.8;">
+    <strong>TEMA A TRATAR EN LAS ${destination.toUpperCase()}:</strong><br>
+    <strong>${topic.toUpperCase()}</strong><br>
+    SALIDA: ${departure_date} en el horario de ${departure_time}<br>
+    LLEGADA: ${arrival_date} en el horario de ${arrival_time}
+  </p>
+  <table style="border-collapse:collapse;margin-top:20px;">
+    <thead>
+      <tr>
+        <th rowspan="2" style="background:#1a3a6b;color:white;padding:8px 12px;border:1px solid #7a9ac0;white-space:nowrap;">DETALLE</th>
+        <th rowspan="2" style="background:#1a3a6b;color:white;padding:8px 12px;border:1px solid #7a9ac0;white-space:nowrap;">VALOR<br>UNITARIO</th>
+        ${thT}
+      </tr>
+      <tr>${thS}</tr>
+    </thead>
+    <tbody>
+      ${rows}
+      <tr>
+        <td colspan="2" style="border:1px solid #ccc;padding:8px 10px;text-align:right;font-weight:700;">TOTAL</td>
+        ${totCells}
+      </tr>
+    </tbody>
+  </table>
+  <br>
+  <p>Atentamente,</p>
+</body></html>`;
+}
+
+// ==================== RESET ====================
+function resetForm() {
+  if (!confirm('Limpiar todos los campos del formulario?')) return;
+  ['to_name','to_email','subject','destination','topic'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('to_sel').value = '';
+  travelers = []; tId = 0;
+  addTraveler();
+  loadDefaultExpenses();
+  document.getElementById('preview-card').style.display = 'none';
+}
+
+// ==================== CONFIG FORM ====================
+function populateCfgForm() {
+  document.getElementById('cfg-server').value       = config.smtp?.server   || '';
+  document.getElementById('cfg-port').value         = config.smtp?.port     || 587;
+  document.getElementById('cfg-security').value     = config.smtp?.security || 'starttls';
+  document.getElementById('cfg-s-name').value       = config.sender?.name   || '';
+  // Mostrar correo de sesion (solo lectura)
+  const su = config.session_username || '';
+  document.getElementById('cfg-s-email-display').value = su;
+  document.getElementById('smtp-session-user').textContent = su ? `Sesion: ${su}` : '';
+  // Actualizar header
+  document.getElementById('user-display').textContent = '\u{1F464} ' + su;
+}
+
+function populateJefSelect() {
+  const sel = document.getElementById('to_sel');
+  sel.innerHTML = '<option value="">-- Seleccionar --</option>';
+  (config.recipients?.jefatura_list || []).forEach((j, i) => {
+    const o = document.createElement('option');
+    o.value = i;
+    o.textContent = `${j.title||''} ${j.name} <${j.email}>`.trim();
+    sel.appendChild(o);
+  });
+}
+
+function onJefSelect(sel) {
+  if (sel.value === '') return;
+  const j = config.recipients.jefatura_list[parseInt(sel.value)];
+  if (!j) return;
+  document.getElementById('to_name').value  = j.name;
+  document.getElementById('to_email').value = j.email;
+  if (j.title) document.getElementById('to_title').value = j.title;
+  autoSubject();
+}
+
+// ---- Jefaturas ----
+function renderJefList() {
+  const list = config.recipients?.jefatura_list || [];
+  const el = document.getElementById('jef-list');
+  if (!list.length) { el.innerHTML = '<p class="hint">Sin jefaturas configuradas.</p>'; return; }
+  el.innerHTML = list.map((j, i) => `
+    <div class="list-item">
+      <span>${j.title||''} <strong>${j.name}</strong> &mdash; ${j.email}</span>
+      <button class="btn btn-danger btn-icon btn-sm" onclick="removeJef(${i})">&#x2715;</button>
+    </div>`).join('');
+}
+function showJefForm() { document.getElementById('jef-form').style.display='block'; document.getElementById('new-jef-name').focus(); }
+function saveJef() {
+  const title = document.getElementById('new-jef-title').value;
+  const name  = document.getElementById('new-jef-name').value.trim();
+  const email = document.getElementById('new-jef-email').value.trim();
+  if (!name || !email) { showToast('Nombre y correo requeridos', 'error'); return; }
+  if (!config.recipients) config.recipients = {};
+  if (!config.recipients.jefatura_list) config.recipients.jefatura_list = [];
+  config.recipients.jefatura_list.push({ title, name, email });
+  document.getElementById('new-jef-name').value = '';
+  document.getElementById('new-jef-email').value = '';
+  document.getElementById('jef-form').style.display = 'none';
+  renderJefList(); populateJefSelect();
+}
+function removeJef(i) { config.recipients.jefatura_list.splice(i, 1); renderJefList(); populateJefSelect(); }
+
+// ---- CC Fijos ----
+function renderCcList() {
+  const list = config.recipients?.cc_fixed || [];
+  const el = document.getElementById('cc-list');
+  if (!list.length) { el.innerHTML = '<p class="hint">Sin destinatarios CC.</p>'; return; }
+  el.innerHTML = list.map((email, i) => `
+    <div class="list-item">
+      <span>${email}</span>
+      <button class="btn btn-danger btn-icon btn-sm" onclick="removeCc(${i})">&#x2715;</button>
+    </div>`).join('');
+}
+function showCcForm() { document.getElementById('cc-form').style.display='block'; document.getElementById('new-cc').focus(); }
+function saveCc() {
+  const email = document.getElementById('new-cc').value.trim();
+  if (!email) { showToast('Ingrese un correo', 'error'); return; }
+  if (!config.recipients) config.recipients = {};
+  if (!config.recipients.cc_fixed) config.recipients.cc_fixed = [];
+  config.recipients.cc_fixed.push(email);
+  document.getElementById('new-cc').value = '';
+  document.getElementById('cc-form').style.display = 'none';
+  renderCcList();
+}
+function removeCc(i) { config.recipients.cc_fixed.splice(i, 1); renderCcList(); }
+
+// ---- Items base ----
+function renderItemsList() {
+  const list = config.expense_items || [];
+  const el = document.getElementById('items-list');
+  if (!list.length) { el.innerHTML = '<p class="hint">Sin items predeterminados.</p>'; return; }
+  el.innerHTML = list.map((item, i) => `
+    <div class="list-item">
+      <span><strong>${item.name}</strong> &mdash; $${item.unit_value} &mdash; ${item.has_pax ? 'Con PAX' : 'Sin PAX'}</span>
+      <button class="btn btn-danger btn-icon btn-sm" onclick="removeItem(${i})">&#x2715;</button>
+    </div>`).join('');
+}
+function showItemForm() { document.getElementById('item-form').style.display='block'; document.getElementById('new-item-name').focus(); }
+function saveItem() {
+  const name = document.getElementById('new-item-name').value.trim().toUpperCase();
+  const uv   = parseFloat(document.getElementById('new-item-uv').value) || 0;
+  const pax  = document.getElementById('new-item-pax').value === '1';
+  if (!name) { showToast('Ingrese el nombre del item', 'error'); return; }
+  if (!config.expense_items) config.expense_items = [];
+  config.expense_items.push({ name, unit_value: uv, has_pax: pax });
+  document.getElementById('new-item-name').value = '';
+  document.getElementById('new-item-uv').value = '0';
+  document.getElementById('item-form').style.display = 'none';
+  renderItemsList();
+}
+function removeItem(i) { config.expense_items.splice(i, 1); renderItemsList(); }
+
+// ---- Save config ----
+async function saveConfig() {
+  const payload = {
+    smtp: {
+      server:   document.getElementById('cfg-server').value.trim(),
+      port:     parseInt(document.getElementById('cfg-port').value),
+      security: document.getElementById('cfg-security').value
+      // username y password NO se envian: vienen de la sesion
+    },
+    sender: {
+      name: document.getElementById('cfg-s-name').value.trim()
+      // email NO se guarda: viene de la sesion
+    },
+    recipients:    config.recipients || {},
+    expense_items: config.expense_items || []
+  };
+  try {
+    const r   = await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const res = await r.json();
+    showToast((res.ok ? '&#x2713; ' : '&#x2717; ') + res.msg, res.ok ? 'success' : 'error');
+    if (res.ok) { await loadConfig(); }
+  } catch(err) { showToast('Error: ' + err.message, 'error'); }
+}
+
+async function testSmtp() {
+  const btn = document.getElementById('test-btn');
+  btn.innerHTML = '<span class="spinner"></span> Probando...';
+  btn.disabled = true;
+  try {
+    const r   = await fetch('/api/test-smtp', { method: 'POST' });
+    const res = await r.json();
+    showToast((res.ok ? '&#x2713; ' : '&#x2717; ') + res.msg, res.ok ? 'success' : 'error');
+  } catch(err) { showToast('Error: ' + err.message, 'error'); }
+  finally { btn.innerHTML = '&#128268; Probar conexion SMTP'; btn.disabled = false; }
+}
+
+// ==================== UTILS ====================
+function esc(s) {
+  return String(s||'')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let toastTmr;
+function showToast(msg, type='info') {
+  const el = document.getElementById('toast');
+  el.innerHTML = msg;
+  el.className = 'show ' + type;
+  clearTimeout(toastTmr);
+  toastTmr = setTimeout(() => { el.className = ''; }, 4500);
+}
+
+// ==================== HISTORIAL ====================
+let historyLoaded = false;
+
+async function loadHistory() {
+  document.getElementById('history-loading').style.display = 'block';
+  document.getElementById('history-table-wrap').style.display = 'none';
+  document.getElementById('history-empty').style.display = 'none';
+
+  try {
+    const r    = await fetch('/api/sent');
+    if (!r.ok) return;
+    const data = await r.json();
+
+    document.getElementById('history-loading').style.display = 'none';
+
+    if (!data.length) {
+      document.getElementById('history-empty').style.display = 'block';
+      return;
+    }
+
+    const tbody = document.getElementById('history-tbody');
+    tbody.innerHTML = data.map((e, i) => {
+      const rowBg = i % 2 === 0 ? '' : 'background:#f8fafc;';
+      const travelers = (e.travelers || []).join(', ') || '—';
+      return `<tr style="${rowBg}">
+        <td style="padding:8px 12px;white-space:nowrap;color:var(--muted);">${e.timestamp}</td>
+        <td style="padding:8px 12px;white-space:nowrap;">${esc(e.sent_by)}</td>
+        <td style="padding:8px 12px;white-space:nowrap;">
+          <div style="font-weight:600;">${esc(e.to_name)}</div>
+          <div style="font-size:11px;color:var(--muted);">${esc(e.to_email)}</div>
+        </td>
+        <td style="padding:8px 12px;">
+          <div style="font-weight:600;">${esc(e.destination)}</div>
+          <div style="font-size:11px;color:var(--muted);">${esc(e.departure||'')}${e.return_date ? ' &rarr; '+esc(e.return_date) : ''}</div>
+        </td>
+        <td style="padding:8px 12px;">${esc(travelers)}</td>
+        <td style="padding:8px 12px;text-align:right;font-weight:700;color:var(--primary);">
+          ${e.total.toFixed(2)}
+        </td>
+        <td style="padding:8px 12px;text-align:center;">
+          <div class="btn-row" style="justify-content:center;gap:6px;">
+            <button class="btn btn-primary btn-sm" onclick="viewHistEntry('${e.filename}','${esc(e.subject)}')">
+              &#128065; Ver
+            </button>
+            <a class="btn btn-secondary btn-sm" href="/api/sent/${e.filename}" target="_blank">
+              &#128196; Abrir
+            </a>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('history-table-wrap').style.display = 'block';
+    historyLoaded = true;
+  } catch(err) {
+    document.getElementById('history-loading').style.display = 'none';
+    showToast('Error al cargar historial: ' + err.message, 'error');
+  }
+}
+
+async function viewHistEntry(filename, subject) {
+  const card   = document.getElementById('hist-preview-card');
+  const iframe = document.getElementById('hist-preview-iframe');
+  const title  = document.getElementById('hist-preview-title');
+
+  title.textContent = subject || filename;
+  iframe.src = `/api/sent/${filename}`;
+  card.style.display = 'block';
+  card.scrollIntoView({ behavior: 'smooth' });
+}
+
+function closeHistPreview() {
+  const card = document.getElementById('hist-preview-card');
+  card.style.display = 'none';
+  document.getElementById('hist-preview-iframe').src = '';
+}
+
+function openSentFolder() {
+  fetch('/api/sent-folder', { method: 'POST' });
+}
+
+// ==================== LOGOUT ====================
+async function logout() {
+  if (!confirm('Cerrar sesion?')) return;
+  sessionStorage.removeItem('viaticos_active');
+  await fetch('/logout', { method: 'POST' });
+  window.location.href = '/';
+}
+
+// ==================== 401 HANDLER ====================
+// Redirige al login si la sesion expira en cualquier llamada API
+const _origFetch = window.fetch;
+window.fetch = async function(...args) {
+  const r = await _origFetch(...args);
+  if (r.status === 401) {
+    const clone = r.clone();
+    try {
+      const body = await clone.json();
+      if (body.redirect) {
+        showToast('Sesion expirada. Redirigiendo...', 'error');
+        setTimeout(() => { window.location.href = body.redirect; }, 1500);
+      }
+    } catch(_) {}
+  }
+  return r;
+};
+
+// ==================== START ====================
+init();
+</script>
+</body>
+</html>

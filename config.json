@@ -1,0 +1,21 @@
+{
+  "smtp": {
+    "server": "smtp.telconet.ec",
+    "port": 465,
+    "security": "ssl"
+  },
+  "sender": {
+    "name": ""
+  },
+  "recipients": {
+    "jefatura_list": [],
+    "cc_fixed": []
+  },
+  "expense_items": [
+    {"name": "HOSPEDAJE", "unit_value": 25, "has_pax": true,  "auto_calc": true},
+    {"name": "DESAYUNO",  "unit_value": 5,  "has_pax": true,  "auto_calc": true},
+    {"name": "ALMUERZO",  "unit_value": 5,  "has_pax": true,  "auto_calc": true},
+    {"name": "MERIENDA",  "unit_value": 15, "has_pax": true,  "auto_calc": true},
+    {"name": "PEAJES",    "unit_value": 1,  "has_pax": false, "auto_calc": false}
+  ]
+}
